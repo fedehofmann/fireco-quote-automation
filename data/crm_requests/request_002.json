@@ -1,0 +1,31 @@
+{
+  "request_id": "CRM-2026-0429-1002",
+  "status": "Solicitud",
+  "region": "Cataluna",
+  "source": "email_forward",
+  "client_type": "new",
+  "client": {
+    "name": "Comunidad Mallorca 218",
+    "cif": "H67230981",
+    "email": "presidencia.mallorca218@example",
+    "phone": "+34 631 220 845",
+    "address": "Carrer de Mallorca 218, 08008 Barcelona"
+  },
+  "request": {
+    "type": "new_installation",
+    "business_type": "residential_community",
+    "comments": "Reenvio del administrador: Somos una comunidad de vecinos en Barcelona, edificio antiguo pero reformado, 5 plantas en total, con ascensor. Necesitamos presupuesto para instalar los extintores obligatorios y la senalizacion correspondiente en zonas comunes. No hay garaje ni trasteros especiales. Solo portal, escalera y cuarto electrico. Queremos presupuesto a nombre de Comunidad Mallorca 218, CIF H67230981. Email para enviar: presidencia.mallorca218@example. Telefono conserje 631220845. Nos interesa que sea lo mas estandar posible y que se pueda aprobar en junta el mes que viene.",
+    "attachments_summary": "Image of building entrance, not required for quote."
+  },
+  "crm_fields": {
+    "annual_revenue_last_year_eur": 0,
+    "large_account": false
+  },
+  "attachments": [
+    {
+      "filename": "foto_portal.jpg",
+      "type": "image",
+      "notes": "Decorative/context only."
+    }
+  ]
+}

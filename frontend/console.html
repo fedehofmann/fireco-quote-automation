@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FireCo · Consola de expedientes</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap');
+
+:root {
+  --paper: #F0EBDC;
+  --paper-2: #E7DFC7;
+  --paper-3: #DCD2B4;
+  --ink: #211C14;
+  --ink-soft: #6B6350;
+  --ink-faint: #A69C82;
+  --rule: #C7BC9C;
+  --hazard: #E1580C;
+  --stamp-green: #2E6B41;
+  --stamp-amber: #A6650F;
+  --stamp-red: #A32020;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--paper);
+  background-image:
+    linear-gradient(var(--paper), var(--paper)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono { font-family: 'IBM Plex Mono', monospace; }
+.condensed { font-family: 'Oswald', sans-serif; }
+
+/* ─── SHELL ──────────────────────────────────── */
+.shell {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ─── LETTERHEAD ─────────────────────────────── */
+.letterhead {
+  border-bottom: 3px double var(--ink);
+  padding: 16px 28px 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  background: var(--paper);
+  position: relative;
+  z-index: 2;
+}
+.letterhead-left { display: flex; align-items: center; gap: 14px; }
+.mark {
+  width: 38px; height: 38px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.mark svg { width: 20px; height: 20px; fill: var(--ink); }
+.title-block { line-height: 1.05; }
+.wordmark {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.wordmark span { color: var(--hazard); }
+.subtitle {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+.letterhead-right {
+  text-align: right;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+.letterhead-right b { color: var(--ink); font-weight: 600; }
+.reg-counts { display: flex; gap: 18px; margin-top: 4px; }
+.reg-count { display: flex; align-items: baseline; gap: 5px; }
+.reg-n { font-size: 15px; font-weight: 600; color: var(--ink); }
+
+/* ─── BODY LAYOUT ────────────────────────────── */
+.body-grid {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  overflow: hidden;
+}
+
+/* ─── FOLDER RAIL ────────────────────────────── */
+.rail {
+  border-right: 1px solid var(--rule);
+  overflow-y: auto;
+  padding: 14px 0 14px 14px;
+  background: var(--paper-2);
+}
+.rail-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  padding: 0 10px 10px;
+}
+.tab {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-right: none;
+  padding: 9px 12px 9px 10px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border-radius: 3px 0 0 3px;
+  position: relative;
+}
+.tab:hover { background: var(--paper-3); }
+.tab.active {
+  background: var(--paper);
+  border-color: var(--ink);
+  transform: translateX(2px);
+}
+.tab-top { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; }
+.tab-flag {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1.5px solid var(--ink);
+}
+.tab-flag--green { background: var(--stamp-green); border-color: var(--stamp-green); }
+.tab-flag--amber { background: var(--stamp-amber); border-color: var(--stamp-amber); }
+.tab-flag--red { background: var(--stamp-red); border-color: var(--stamp-red); }
+.tab-name {
+  font-weight: 500;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab-id {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  color: var(--ink-faint);
+  padding-left: 14px;
+}
+
+/* ─── DOCUMENT ───────────────────────────────── */
+.doc-wrap {
+  overflow-y: auto;
+  padding: 26px 32px 60px;
+}
+
+.doc {
+  max-width: 780px;
+  margin: 0 auto;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  position: relative;
+  box-shadow: 3px 3px 0 var(--paper-3), 4px 4px 0 var(--rule);
+}
+
+.doc-header {
+  padding: 20px 28px 16px;
+  border-bottom: 2px solid var(--ink);
+  position: relative;
+}
+.doc-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-soft);
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+.doc-client {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: 26px;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+/* punch card strip — homage to extinguisher inspection tags */
+.punch-strip {
+  display: flex;
+  gap: 5px;
+  margin-top: 12px;
+  align-items: center;
+}
+.punch-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8.5px;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 4px;
+}
+.punch {
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  border: 1.3px solid var(--ink-faint);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 7px;
+  color: var(--ink-faint);
+}
+.punch.filled {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+/* field grid */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--rule);
+}
+.field {
+  padding: 12px 16px;
+  border-right: 1px solid var(--rule);
+  border-top: 1px solid var(--rule);
+}
+.field:nth-child(3n) { border-right: none; }
+.field-k {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-faint);
+  margin-bottom: 3px;
+}
+.field-v {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+/* body sections */
+.doc-body { padding: 22px 28px 26px; position: relative; }
+.section {
+  margin-bottom: 22px;
+}
+.section-head {
+  font-family: 'Oswald', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.section-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.quote-excerpt {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  padding: 4px 0 4px 16px;
+  border-left: 2px solid var(--paper-3);
+  font-style: italic;
+}
+
+/* quote table -> ledger style */
+table.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'IBM Plex Mono', monospace;
+}
+table.ledger th {
+  text-align: left;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  padding: 0 8px 8px 0;
+  border-bottom: 1.5px solid var(--ink);
+  font-weight: 500;
+}
+table.ledger th.r, table.ledger td.r { text-align: right; }
+table.ledger td {
+  padding: 9px 8px 9px 0;
+  font-size: 11.5px;
+  border-bottom: 1px dashed var(--rule);
+  vertical-align: top;
+}
+.item-name-sans { font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; }
+.item-code { color: var(--ink-faint); font-size: 10px; display: block; }
+.item-basis { color: var(--ink-faint); font-size: 10px; font-style: italic; display: block; margin-top: 1px; }
+table.ledger tfoot td {
+  border-bottom: none;
+  border-top: 2px solid var(--ink);
+  padding-top: 10px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.disclaimer-strip {
+  display: flex; gap: 8px; align-items: flex-start;
+  border: 1px dashed var(--stamp-amber);
+  background: repeating-linear-gradient(135deg, transparent, transparent 6px, rgba(166,101,15,0.05) 6px, rgba(166,101,15,0.05) 12px);
+  padding: 9px 12px;
+  font-size: 11px;
+  color: var(--stamp-amber);
+  margin-top: 10px;
+}
+
+/* evidence / exclusion items */
+.dossier-row {
+  display: flex; gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.dossier-row:last-child { border-bottom: none; }
+.dossier-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  color: var(--stamp-red);
+  border: 1px solid var(--stamp-red);
+  padding: 2px 6px;
+  white-space: nowrap;
+  height: fit-content;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.dossier-quote {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.missing-row {
+  display: flex; gap: 10px; align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.missing-row:last-child { border-bottom: none; }
+.missing-num { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-faint); }
+.missing-label { font-size: 12.5px; }
+
+.telex {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  line-height: 1.75;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  padding: 14px 16px;
+  white-space: pre-line;
+  color: var(--ink);
+}
+.telex::before {
+  content: 'BORRADOR DE MENSAJE ›';
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+}
+
+/* stamp */
+.stamp-wrap {
+  position: absolute;
+  top: 14px; right: 24px;
+  pointer-events: none;
+}
+.stamp {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border: 3px solid;
+  border-radius: 6px;
+  padding: 7px 14px;
+  transform: rotate(-7deg);
+  opacity: 0.88;
+  filter: url(#roughen);
+  mix-blend-mode: multiply;
+  text-align: center;
+  line-height: 1.15;
+}
+.stamp small {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 500;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+.stamp--green { color: var(--stamp-green); border-color: var(--stamp-green); }
+.stamp--amber { color: var(--stamp-amber); border-color: var(--stamp-amber); }
+.stamp--red { color: var(--stamp-red); border-color: var(--stamp-red); }
+
+/* action bar */
+.action-bar {
+  border-top: 2px solid var(--ink);
+  padding: 18px 28px 22px;
+  background: var(--paper-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.action-row { display: flex; gap: 8px; }
+.field-note {
+  width: 100%;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font: inherit;
+  font-size: 12px;
+  padding: 9px 11px;
+  resize: vertical;
+  min-height: 56px;
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.field-note:focus { outline: 1.5px solid var(--ink); outline-offset: -1px; }
+
+.btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  cursor: pointer;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  transition: transform 0.08s;
+  flex: 1;
+}
+.btn:active { transform: scale(0.98); }
+.btn:hover { background: var(--paper-3); }
+.btn--stamp-green { background: var(--stamp-green); border-color: var(--stamp-green); color: var(--paper); }
+.btn--stamp-green:hover { background: #255736; }
+.btn--stamp-amber { background: var(--stamp-amber); border-color: var(--stamp-amber); color: var(--paper); }
+.btn--stamp-amber:hover { background: #8c5309; }
+.btn--stamp-red { background: var(--stamp-red); border-color: var(--stamp-red); color: var(--paper); }
+.btn--stamp-red:hover { background: #841a1a; }
+.btn--ghost { background: transparent; border-color: var(--rule); color: var(--ink-soft); flex: none; padding-left: 20px; padding-right: 20px; }
+.btn--ghost:hover { border-color: var(--ink); color: var(--ink); }
+
+/* empty state */
+.empty-doc {
+  max-width: 780px;
+  margin: 60px auto;
+  text-align: center;
+  padding: 60px 30px;
+  border: 1px dashed var(--rule);
+  color: var(--ink-faint);
+}
+.empty-doc .mark { margin: 0 auto 16px; }
+
+/* toast */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 12px 18px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  z-index: 100;
+  transform: translateY(90px);
+  opacity: 0;
+  transition: all 0.25s;
+  border-left: 4px solid var(--hazard);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--rule); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <filter id="roughen">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" result="noise" seed="7"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2"/>
+  </filter>
+</svg>
+
+<div class="shell">
+  <header class="letterhead">
+    <div class="letterhead-left">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M12 2C8 6 6 9 6 12a6 6 0 0 0 12 0c0-1.5-.5-3-1.5-4.5C15.5 9 15 10 15 11a3 3 0 0 1-6 0c0-2 1-4 3-9z"/></svg></div>
+      <div class="title-block">
+        <div class="wordmark">Fire<span>Co</span></div>
+        <div class="subtitle">CONSOLA DE EXPEDIENTES · REVISIÓN COMERCIAL</div>
+      </div>
+    </div>
+    <div class="letterhead-right">
+      LOTE <b>2026-0429</b> · 9 EXPEDIENTES
+      <div class="reg-counts" id="reg-counts"></div>
+    </div>
+  </header>
+
+  <div class="body-grid">
+    <nav class="rail">
+      <div class="rail-label">Expedientes</div>
+      <div id="tab-list"></div>
+    </nav>
+    <div class="doc-wrap" id="doc-wrap">
+      <div class="empty-doc">
+        <div class="mark" style="margin:0 auto 16px"><svg viewBox="0 0 24 24"><path d="M12 2C8 6 6 9 6 12a6 6 0 0 0 12 0c0-1.5-.5-3-1.5-4.5C15.5 9 15 10 15 11a3 3 0 0 1-6 0c0-2 1-4 3-9z"/></svg></div>
+        <div class="condensed" style="font-size:18px;text-transform:uppercase;font-weight:600;margin-bottom:6px">Seleccioná un expediente</div>
+        <div class="mono" style="font-size:11px">Revisá el pipeline y aprobá cotizaciones sin volver al CRM</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+<script id="fireco-data" type="application/json">[{"file":"request_001.json","crm_request":{"request_id":"CRM-2026-0429-1001","status":"Solicitud","region":"Madrid","client":{"name":"Papeleria Sol Norte SL","cif":"B87451230","email":"administracion@solnorte.example","phone":"+34 610 123 456","address":"Calle Alcala 122, 28009 Madrid"},"request":{"type":"new_installation","business_type":"small_commercial_premises","comments":"Hola, abrimos una papeleria pequena en Madrid la semana que viene y necesitamos presupuesto rapido para tener extintores y senales antes de la inspeccion del local. El local son aprox 120 m2 segun contrato, planta calle, sin sotano, sin parking, sin cocina y sin instalaciones especiales. No tenemos claro cuantos extintores hacen falta, por eso pedimos que lo calculen ustedes. Queremos algo basico y que nos digan si luego tiene que pasar tecnico. Datos fiscales: Papeleria Sol Norte SL, CIF B87451230. Contacto Maria, administracion@solnorte.example, 610123456."},"crm_fields":{"large_account":false}},"result":{"request_id":"CRM-2026-0429-1001","decision":"automatable","reason_codes":["automatable: sin señales de exclusión, datos completos"],"quote_preview":{"region":"Madrid","business_type":"small_commercial_premises","lines":[{"equipment_type":"powder_6kg","item_code":"MAD-POLVO6","item_name":"Extintor polvo 6kg","quantity":3,"unit_price_eur":42.5,"line_total_eur":127.5,"basis":"estimado: 120 m2 / 50 = 3 (redondeo hacia arriba)"},{"equipment_type":"pvc_sign_07","item_code":"MAD-PVC07","item_name":"Señal PVC 0.7","quantity":3,"unit_price_eur":4.8,"line_total_eur":14.4,"basis":"1 señal por cada extintor de polvo 6kg"},{"equipment_type":"co2_2kg","item_code":"MAD-CO2-2","item_name":"Extintor CO2 2kg","quantity":1,"unit_price_eur":68.0,"line_total_eur":68.0,"basis":"1 CO2 2kg por defecto, cuadro eléctrico"},{"equipment_type":"co2_sign_07","item_code":"MAD-CO207","item_name":"Señal CO2 0.7","quantity":1,"unit_price_eur":5.2,"line_total_eur":5.2,"basis":"1 señal por el CO2 del cuadro"}],"total_eur":215.1,"estimated":true,"disclaimer":"Presupuesto estimado a partir de superficie informada. Sujeto a revisión técnica antes de confirmar."}}},{"file":"request_002.json","crm_request":{"request_id":"CRM-2026-0429-1002","status":"Solicitud","region":"Cataluña","client":{"name":"Comunidad Mallorca 218","cif":"H67230981","email":"presidencia.mallorca218@example","phone":"+34 631 220 845","address":"Carrer de Mallorca 218, 08008 Barcelona"},"request":{"type":"new_installation","business_type":"residential_community","comments":"Reenvio del administrador: Somos una comunidad de vecinos en Barcelona, edificio antiguo pero reformado, 5 plantas en total, con ascensor. Necesitamos presupuesto para instalar los extintores obligatorios y la senalizacion correspondiente en zonas comunes. No hay garaje ni trasteros especiales."},"crm_fields":{"large_account":false}},"result":{"request_id":"CRM-2026-0429-1002","decision":"automatable","reason_codes":["automatable: sin señales de exclusión, datos completos"],"quote_preview":{"region":"Cataluña","business_type":"residential_community","lines":[{"equipment_type":"powder_6kg","item_code":"CAT-POLVO6","item_name":"Extintor polvo 6kg","quantity":5,"unit_price_eur":44.0,"line_total_eur":220.0,"basis":"1 extintor por planta (5 plantas)"},{"equipment_type":"pvc_sign_07","item_code":"CAT-PVC07","item_name":"Señal PVC 0.7","quantity":5,"unit_price_eur":5.1,"line_total_eur":25.5,"basis":"1 señal por cada extintor de polvo"},{"equipment_type":"co2_2kg","item_code":"CAT-CO2-2","item_name":"Extintor CO2 2kg","quantity":1,"unit_price_eur":70.0,"line_total_eur":70.0,"basis":"1 CO2 2kg por defecto, cuadro eléctrico"},{"equipment_type":"co2_sign_07","item_code":"CAT-CO207","item_name":"Señal CO2 0.7","quantity":2,"unit_price_eur":5.5,"line_total_eur":11.0,"basis":"1 señal por cada CO2 (2 unidades)"},{"equipment_type":"co2_5kg","item_code":"CAT-CO2-5","item_name":"Extintor CO2 5kg","quantity":1,"unit_price_eur":99.0,"line_total_eur":99.0,"basis":"adicional por tener ascensor"}],"total_eur":425.5,"estimated":true,"disclaimer":"Presupuesto estimado a partir de plantas informadas. Sujeto a revisión técnica antes de confirmar."}}},{"file":"request_003.json","crm_request":{"request_id":"CRM-2026-0429-1003","status":"Solicitud","region":"Valencia","client":{"name":"Academia Turia Idiomas SL","cif":"B98344102","email":"gerencia@academiaturia.example","phone":"+34 655 901 334","address":"Avenida Francia 15, 46023 Valencia"},"request":{"type":"new_installation","business_type":"small_commercial_premises","comments":"Cliente nuevo. Abren academia de idiomas en bajo comercial de 85 m2, dos aulas y recepcion. Ya les han recomendado poner 2 extintores de polvo 6kg y 1 CO2 junto al cuadro electrico, con las senales correspondientes. No hay cocina, no hay garaje ni sistemas especiales."},"crm_fields":{"large_account":false}},"result":{"request_id":"CRM-2026-0429-1003","decision":"automatable","reason_codes":["automatable: sin señales de exclusión, datos completos"],"quote_preview":{"region":"Valencia","business_type":"small_commercial_premises","lines":[{"equipment_type":"powder_6kg","item_code":"VAL-POLVO6","item_name":"Extintor polvo 6kg","quantity":2,"unit_price_eur":41.0,"line_total_eur":82.0,"basis":"conteo exacto informado por cliente"},{"equipment_type":"co2_2kg","item_code":"VAL-CO2-2","item_name":"Extintor CO2 2kg","quantity":1,"unit_price_eur":66.0,"line_total_eur":66.0,"basis":"conteo exacto informado por cliente"},{"equipment_type":"pvc_sign_07","item_code":"VAL-PVC07","item_name":"Señal PVC 0.7","quantity":2,"unit_price_eur":4.6,"line_total_eur":9.2,"basis":"1 señal por cada extintor de polvo"},{"equipment_type":"co2_sign_07","item_code":"VAL-CO207","item_name":"Señal CO2 0.7","quantity":1,"unit_price_eur":5.0,"line_total_eur":5.0,"basis":"1 señal por cada extintor CO2"}],"total_eur":162.2,"estimated":false}}},{"file":"request_004.json","crm_request":{"request_id":"CRM-2026-0429-2001","status":"Solicitud","region":"Almería","client":{"name":"Tienda Avenida","cif":null,"email":"no@no.es","phone":"+34 690 441 201","address":"Paseo de Almeria 77, 04001 Almeria"},"request":{"type":"new_installation","business_type":"small_commercial_premises","comments":"Formulario incompleto. Cliente escribe: 'Hola necesito presupuesto para extintores para una tienda pequena en el centro. Lo antes posible. No se cuantos hacen falta. Llamadme por telefono mejor porque casi no miro email'. No deja CIF, email aparece como no@no.es, tampoco indica metros cuadrados."},"crm_fields":{"large_account":false}},"result":{"request_id":"CRM-2026-0429-2001","decision":"needs_info","reason_codes":["missing:email","missing:surface_area_or_equipment_counts"],"client_message":"Para poder prepararte el presupuesto, necesitamos que nos indiques un email de contacto válido; los metros cuadrados del local, o la cantidad exacta de equipos que necesita."}},{"file":"request_005.json","crm_request":{"request_id":"CRM-2026-0429-2002","status":"Solicitud","region":"Madrid","client":{"name":"Comunidad Calle Encina 14","cif":"H88420117","email":"adminfincas.lasrosas@example","phone":"+34 600 778 119","address":"Calle Encina 14, 28033 Madrid"},"request":{"type":"new_installation","business_type":"residential_community","comments":"El administrador pide presupuesto para comunidad de propietarios. 'Buenos dias, necesitamos regularizar los extintores de la finca de Encina 14. Es un edificio pequeno, creo que con varios rellanos, pero no tengo ahora el numero exacto de plantas ni si el ascensor cuenta como instalacion aparte. Mandadnos orientacion'."},"crm_fields":{"large_account":false}},"result":{"request_id":"CRM-2026-0429-2002","decision":"needs_info","reason_codes":["missing:floor_count_or_equipment_counts"],"client_message":"Para poder prepararte el presupuesto, necesitamos que nos indiques el número de plantas del edificio y si tiene ascensor, o la cantidad exacta de equipos que necesita."}},{"file":"request_006.json","crm_request":{"request_id":"CRM-2026-0429-2003","status":"Solicitud","region":"Cataluña","client":{"name":"Jordi Mas","cif":null,"email":"jordi.mas@example","phone":"+34 644 781 009","address":"Carrer de la Marina 41, 08005 Barcelona"},"request":{"type":"new_installation","business_type":"private_home","comments":"Particular pide presupuesto: 'Hola, quiero poner algunos extintores en casa porque tengo despacho en la planta baja y zona de trastero. No se cuantos necesito. Es una casa de varias plantas pero prefiero que me digais vosotros. No tengo parking comunitario, pero si una zona donde guardo herramientas.'"},"crm_fields":{"large_account":false}},"result":{"request_id":"CRM-2026-0429-2003","decision":"needs_info","reason_codes":["missing:equipment_counts"],"client_message":"Para poder prepararte el presupuesto, necesitamos que nos indiques qué equipos y en qué cantidad necesita (para viviendas particulares no estimamos por m2)."}},{"file":"request_007.json","crm_request":{"request_id":"CRM-2026-0429-3001","status":"Solicitud","region":"Cataluña","client":{"name":"Garajes Ronda BCN","cif":"B66881241","email":"operaciones@garajesronda.example","phone":"+34 670 900 111","address":"Carrer de Valencia 310, 08009 Barcelona"},"request":{"type":"new_installation","business_type":"parking_garage","comments":"Necesitamos presupuesto para un parking con 3 plantas subterraneas. Hay varios cuartos tecnicos, barreras, ventilacion y estamos instalando puntos de recarga para coches electricos. Queremos extintores, senalizacion, deteccion si hace falta y revision de plano."},"crm_fields":{"large_account":false}},"result":{"request_id":"CRM-2026-0429-3001","decision":"manual_review","reason_codes":["exclusion:parking_or_ev_charger","exclusion:detection_or_suppression_system"],"commercial_message":"Este caso requiere revisión comercial antes de cotizar.","exclusion_signals":[{"category":"Parking / EV charger","evidence":"Necesitamos presupuesto para un parking con 3 plantas subterraneas."},{"category":"Parking / EV charger","evidence":"estamos instalando puntos de recarga para coches electricos"},{"category":"Detección / BIEs","evidence":"deteccion si hace falta"}]}},{"file":"request_008.json","crm_request":{"request_id":"CRM-2026-0429-3002","status":"Solicitud","region":"Valencia","client":{"name":"Obrador Central Levante SL","cif":"B98901742","email":"operaciones@obradorlevante.example","phone":"+34 677 330 882","address":"Poligono Fuente del Jarro, Nave 42, Paterna"},"request":{"type":"new_installation","business_type":"industrial_site","comments":"Estamos montando un obrador central con zona de cocina, camaras, almacen y zona de carga. Necesitamos presupuesto integral de proteccion contra incendios. Hay campanas de cocina, maquinaria industrial, posible sistema de deteccion, tuberias y BIEs."},"crm_fields":{"large_account":false}},"result":{"request_id":"CRM-2026-0429-3002","decision":"manual_review","reason_codes":["exclusion:industrial_or_commercial_kitchen","exclusion:detection_or_suppression_system"],"commercial_message":"Este caso requiere revisión comercial antes de cotizar.","exclusion_signals":[{"category":"Industrial / cocina","evidence":"Estamos montando un obrador central con zona de cocina"},{"category":"Detección / BIEs","evidence":"posible sistema de deteccion, tuberias y BIEs"}]}},{"file":"request_009.json","crm_request":{"request_id":"CRM-2026-0429-3003","status":"Solicitud","region":"Madrid","client":{"name":"Supermercados Vega Sur","cif":"A81230091","email":"compras@vegasur.example","phone":"+34 699 440 222","address":"Calle de Alcala 412, 28027 Madrid"},"request":{"type":"new_installation","business_type":"retail_chain","comments":"Cadena recurrente. Piden presupuesto para nueva tienda, aparentemente 480 m2 y solo extintores/senales, pero pertenece a cuenta nacional con condiciones especiales. Nota del comercial: 'OJO, gran cuenta. No generar presupuesto automatico con tarifa estandar. Tienen descuentos pactados, contrato marco y aprobacion de key account'."},"crm_fields":{"large_account":true}},"result":{"request_id":"CRM-2026-0429-3003","decision":"manual_review","reason_codes":["exclusion:large_account_or_special_terms"],"commercial_message":"Este caso requiere revisión comercial antes de cotizar.","exclusion_signals":[{"category":"Cuenta grande","evidence":"gran cuenta. Tienen descuentos pactados, contrato marco y aprobacion de key account"},{"category":"Cuenta grande","evidence":"crm_fields.large_account = true"}]}}]</script>
+
+<script>
+const DATA = JSON.parse(document.getElementById('fireco-data').textContent);
+const MONTHS = ['E','F','M','A','M','J','J','A','S','O','N','D'];
+
+const MISSING_LABEL = {
+  email: 'Email de contacto válido',
+  client_name: 'Nombre del cliente',
+  region: 'Región',
+  business_type: 'Tipo de inmueble',
+  surface_area_or_equipment_counts: 'Metros cuadrados del local o conteo exacto de equipos',
+  floor_count_or_equipment_counts: 'Número de plantas y ascensor, o conteo exacto de equipos',
+  equipment_counts: 'Conteo exacto de equipos',
+};
+const BIZ_LABEL = {
+  small_commercial_premises: 'Local comercial',
+  residential_community: 'Comunidad residencial',
+  private_home: 'Vivienda particular',
+  parking_garage: 'Parking',
+  industrial_site: 'Instalación industrial',
+  retail_chain: 'Cadena retail',
+};
+
+function eur(n){ return n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function color(d){ return d==='automatable'?'green':d==='needs_info'?'amber':'red'; }
+function stampText(d){ return d==='automatable'?['AUTOMATIZABLE','LISTO PARA APROBAR']:d==='needs_info'?['FALTA INFO','PENDIENTE DE DATOS']:['DERIVAR','REVISIÓN COMERCIAL']; }
+
+let activeIdx = null;
+
+function renderCounts(){
+  const c={automatable:0,needs_info:0,manual_review:0};
+  DATA.forEach(d=>c[d.result.decision]++);
+  document.getElementById('reg-counts').innerHTML = `
+    <div class="reg-count"><span class="reg-n">${c.automatable}</span> automatizables</div>
+    <div class="reg-count"><span class="reg-n">${c.needs_info}</span> pendientes</div>
+    <div class="reg-count"><span class="reg-n">${c.manual_review}</span> a derivar</div>
+  `;
+}
+
+function renderTabs(){
+  document.getElementById('tab-list').innerHTML = DATA.map((d,i)=>{
+    const col = color(d.result.decision);
+    return `
+      <button class="tab ${i===activeIdx?'active':''}" data-idx="${i}">
+        <div class="tab-top">
+          <span class="tab-flag tab-flag--${col}"></span>
+          <span class="tab-name">${esc(d.crm_request.client.name)}</span>
+        </div>
+        <div class="tab-id">${esc(d.crm_request.request_id.slice(-4))} · ${esc(d.crm_request.region)}</div>
+      </button>
+    `;
+  }).join('');
+  document.querySelectorAll('.tab').forEach(b=>{
+    b.addEventListener('click',()=>{ activeIdx=Number(b.dataset.idx); renderTabs(); renderDoc(activeIdx); });
+  });
+}
+
+function punchStrip(){
+  const cur = new Date().getMonth();
+  return MONTHS.map((m,i)=>`<div class="punch ${i===cur?'filled':''}">${m}</div>`).join('');
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function renderDoc(idx){
+  const d=DATA[idx], r=d.result, crm=d.crm_request;
+  const col=color(r.decision);
+  const [stampMain,stampSub]=stampText(r.decision);
+  const bizLabel=BIZ_LABEL[crm.request.business_type]||crm.request.business_type;
+
+  let body='';
+  let actions='';
+
+  if(r.decision==='automatable'){
+    const q=r.quote_preview;
+    const rows=q.lines.map(l=>`
+      <tr>
+        <td><span class="item-name-sans">${esc(l.item_name)}</span><span class="item-code">${esc(l.item_code)}</span><span class="item-basis">${esc(l.basis)}</span></td>
+        <td class="r">${l.quantity}</td>
+        <td class="r">€${eur(l.unit_price_eur)}</td>
+        <td class="r">€${eur(l.line_total_eur)}</td>
+      </tr>`).join('');
+    body = `
+      <div class="section">
+        <div class="section-head"><span class="section-num">01</span> Solicitud original</div>
+        <p class="quote-excerpt">${esc(crm.request.comments)}</p>
+      </div>
+      <div class="section">
+        <div class="section-head"><span class="section-num">02</span> Cotización generada</div>
+        <table class="ledger">
+          <thead><tr><th>Ítem</th><th class="r">Cant.</th><th class="r">Unit.</th><th class="r">Subtotal</th></tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr><td colspan="3">Total</td><td class="r">€${eur(q.total_eur)}</td></tr></tfoot>
+        </table>
+        ${q.estimated?`<div class="disclaimer-strip">⚠ ${esc(q.disclaimer)}</div>`:''}
+      </div>`;
+    actions = `
+      <textarea class="field-note" id="note-${idx}" placeholder="Observación antes de sellar (opcional)…"></textarea>
+      <div class="action-row">
+        <button class="btn btn--stamp-green" onclick="doApprove(${idx})">Sellar y aprobar</button>
+        <button class="btn" onclick="doAction(${idx},'Expediente devuelto a revisión comercial')">Devolver a comercial</button>
+        <button class="btn btn--ghost" onclick="doAction(${idx},'Expediente archivado')">Archivar</button>
+      </div>`;
+  } else if(r.decision==='needs_info'){
+    const rows=(r.reason_codes||[]).map((c,i)=>{
+      const key=c.replace('missing:','');
+      return `<div class="missing-row"><span class="missing-num">${String(i+1).padStart(2,'0')}</span><span class="missing-label">${esc(MISSING_LABEL[key]||key)}</span></div>`;
+    }).join('');
+    body = `
+      <div class="section">
+        <div class="section-head"><span class="section-num">01</span> Solicitud original</div>
+        <p class="quote-excerpt">${esc(crm.request.comments)}</p>
+      </div>
+      <div class="section">
+        <div class="section-head"><span class="section-num">02</span> Datos faltantes</div>
+        ${rows}
+      </div>
+      <div class="section">
+        <div class="section-head"><span class="section-num">03</span> Comunicación al cliente</div>
+        <div class="telex">${esc(r.client_message)}</div>
+      </div>`;
+    actions = `
+      <div class="action-row">
+        <button class="btn btn--stamp-amber" onclick="doApprove(${idx})">Sellar y enviar solicitud</button>
+        <button class="btn" onclick="doAction(${idx},'Expediente marcado para llamada telefónica')">Marcar para llamar</button>
+        <button class="btn btn--ghost" onclick="doAction(${idx},'Expediente archivado')">Archivar</button>
+      </div>`;
+  } else {
+    const rows=(r.exclusion_signals||[]).map(s=>`
+      <div class="dossier-row">
+        <span class="dossier-tag">${esc(s.category)}</span>
+        <span class="dossier-quote">"${esc(s.evidence)}"</span>
+      </div>`).join('');
+    body = `
+      <div class="section">
+        <div class="section-head"><span class="section-num">01</span> Solicitud original</div>
+        <p class="quote-excerpt">${esc(crm.request.comments)}</p>
+      </div>
+      <div class="section">
+        <div class="section-head"><span class="section-num">02</span> Motivos de exclusión</div>
+        ${rows}
+      </div>
+      <div class="section">
+        <div class="section-head"><span class="section-num">03</span> Nota de escalación</div>
+        <div class="telex">${esc(r.commercial_message)}</div>
+      </div>`;
+    actions = `
+      <div class="action-row">
+        <button class="btn btn--stamp-red" onclick="doApprove(${idx})">Sellar y derivar</button>
+        <button class="btn" onclick="doAction(${idx},'Revisión técnica agendada')">Agendar revisión técnica</button>
+        <button class="btn btn--ghost" onclick="doAction(${idx},'Expediente archivado')">Archivar</button>
+      </div>`;
+  }
+
+  document.getElementById('doc-wrap').innerHTML = `
+    <div class="doc">
+      <div class="stamp-wrap"><div class="stamp stamp--${col}">${stampMain}<small>${stampSub}</small></div></div>
+      <div class="doc-header">
+        <div class="doc-eyebrow">EXPEDIENTE Nº ${esc(r.request_id)}</div>
+        <div class="doc-client">${esc(crm.client.name)}</div>
+        <div class="punch-strip">
+          <span class="punch-label">Recibido</span>
+          ${punchStrip()}
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><div class="field-k">Región</div><div class="field-v">${esc(crm.region)}</div></div>
+        <div class="field"><div class="field-k">Tipo</div><div class="field-v">${esc(bizLabel)}</div></div>
+        <div class="field"><div class="field-k">CIF</div><div class="field-v">${esc(crm.client.cif||'—')}</div></div>
+        <div class="field"><div class="field-k">Email</div><div class="field-v">${esc(crm.client.email)}</div></div>
+        <div class="field"><div class="field-k">Teléfono</div><div class="field-v">${esc(crm.client.phone)}</div></div>
+        <div class="field"><div class="field-k">Cuenta</div><div class="field-v">${crm.crm_fields.large_account?'GRANDE':'Estándar'}</div></div>
+      </div>
+      <div class="doc-body">${body}</div>
+      <div class="action-bar">${actions}</div>
+    </div>
+  `;
+}
+
+function doApprove(idx){
+  const msgs={automatable:'Cotización sellada y enviada al cliente',needs_info:'Solicitud de datos sellada y enviada',manual_review:'Expediente sellado y derivado a comercial'};
+  toast(msgs[DATA[idx].result.decision]);
+  setTimeout(()=>{ activeIdx=null; renderTabs(); document.getElementById('doc-wrap').innerHTML=`<div class="empty-doc"><div class="condensed" style="font-size:16px;text-transform:uppercase;font-weight:600">Expediente cerrado</div></div>`; },350);
+}
+function doAction(idx,msg){
+  toast(msg);
+  setTimeout(()=>{ activeIdx=null; renderTabs(); document.getElementById('doc-wrap').innerHTML=`<div class="empty-doc"><div class="condensed" style="font-size:16px;text-transform:uppercase;font-weight:600">Expediente actualizado</div></div>`; },350);
+}
+
+renderCounts();
+renderTabs();
+</script>
+</body>
+</html>

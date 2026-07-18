@@ -1,0 +1,36 @@
+{
+  "request_id": "CRM-2026-0429-3002",
+  "status": "Solicitud",
+  "region": "Valencia",
+  "source": "email_forward",
+  "client_type": "new",
+  "client": {
+    "name": "Obrador Central Levante SL",
+    "cif": "B98901742",
+    "email": "operaciones@obradorlevante.example",
+    "phone": "+34 677 330 882",
+    "address": "Poligono Fuente del Jarro, Nave 42, Paterna"
+  },
+  "request": {
+    "type": "new_installation",
+    "business_type": "industrial_site",
+    "comments": "Correo largo del cliente: Estamos montando un obrador central con zona de cocina, camaras, almacen y zona de carga. Necesitamos presupuesto integral de proteccion contra incendios. Hay campanas de cocina, maquinaria industrial, posible sistema de deteccion, tuberias y BIEs. Adjuntamos memoria tecnica preliminar y plano de nave. Nos gustaria que nos digan tambien normativa aplicable. Esto no es un local pequeno, es una nave de produccion alimentaria.",
+    "attachments_summary": "Technical memo and floor plan attached."
+  },
+  "crm_fields": {
+    "annual_revenue_last_year_eur": 0,
+    "large_account": false
+  },
+  "attachments": [
+    {
+      "filename": "memoria_tecnica_obrador.pdf",
+      "type": "technical_memo",
+      "notes": "Mentions industrial kitchen and detection systems."
+    },
+    {
+      "filename": "plano_nave.dwg.pdf",
+      "type": "floor_plan",
+      "notes": "Large industrial site."
+    }
+  ]
+}

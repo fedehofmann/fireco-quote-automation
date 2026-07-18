@@ -1,0 +1,25 @@
+{
+  "request_id": "CRM-2026-0429-2001",
+  "status": "Solicitud",
+  "region": "Almeria",
+  "source": "web_form",
+  "client_type": "new",
+  "client": {
+    "name": "Tienda Avenida",
+    "cif": null,
+    "email": "no@no.es",
+    "phone": "+34 690 441 201",
+    "address": "Paseo de Almeria 77, 04001 Almeria"
+  },
+  "request": {
+    "type": "new_installation",
+    "business_type": "small_commercial_premises",
+    "comments": "Formulario incompleto. Cliente escribe: 'Hola necesito presupuesto para extintores para una tienda pequena en el centro. Lo antes posible. No se cuantos hacen falta. Llamadme por telefono mejor porque casi no miro email'. No deja CIF, email aparece como no@no.es, tampoco indica metros cuadrados. No menciona cocina, parking ni sistemas especiales. Puede ser automatizable pero faltan datos minimos para presupuesto.",
+    "attachments_summary": "No attachments."
+  },
+  "crm_fields": {
+    "annual_revenue_last_year_eur": 0,
+    "large_account": false
+  },
+  "attachments": []
+}

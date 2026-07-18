@@ -1,0 +1,25 @@
+{
+  "request_id": "CRM-2026-0429-1003",
+  "status": "Solicitud",
+  "region": "Valencia",
+  "source": "crm_note",
+  "client_type": "new",
+  "client": {
+    "name": "Academia Turia Idiomas SL",
+    "cif": "B98344102",
+    "email": "gerencia@academiaturia.example",
+    "phone": "+34 655 901 334",
+    "address": "Avenida Francia 15, 46023 Valencia"
+  },
+  "request": {
+    "type": "new_installation",
+    "business_type": "small_commercial_premises",
+    "comments": "Cliente nuevo. Abren academia de idiomas en bajo comercial de 85 m2, dos aulas y recepcion. Ya les han recomendado poner 2 extintores de polvo 6kg y 1 CO2 junto al cuadro electrico, con las senales correspondientes. No hay cocina, no hay garaje ni sistemas especiales. Piden presupuesto rapido para compra e instalacion basica. Contacto Laura, gerencia@academiaturia.example. Nota del comercial: dejar como listo para revisar, no enviar directamente.",
+    "attachments_summary": "No technical attachments."
+  },
+  "crm_fields": {
+    "annual_revenue_last_year_eur": 0,
+    "large_account": false
+  },
+  "attachments": []
+}

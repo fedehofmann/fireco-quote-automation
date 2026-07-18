@@ -1,0 +1,31 @@
+{
+  "request_id": "CRM-2026-0429-2002",
+  "status": "Solicitud",
+  "region": "Madrid",
+  "source": "email_forward",
+  "client_type": "new",
+  "client": {
+    "name": "Comunidad Calle Encina 14",
+    "cif": "H88420117",
+    "email": "adminfincas.lasrosas@example",
+    "phone": "+34 600 778 119",
+    "address": "Calle Encina 14, 28033 Madrid"
+  },
+  "request": {
+    "type": "new_installation",
+    "business_type": "residential_community",
+    "comments": "El administrador pide presupuesto para comunidad de propietarios. Texto reenviado: 'Buenos dias, necesitamos regularizar los extintores de la finca de Encina 14. Es un edificio pequeno, creo que con varios rellanos, pero no tengo ahora el numero exacto de plantas ni si el ascensor cuenta como instalacion aparte. Mandadnos orientacion'. Hay CIF y email, pero faltan numero de plantas y ascensor. No hay garaje segun la nota, pero tampoco esta confirmado. Mejor pedir datos antes de calcular.",
+    "attachments_summary": "Attached minutes from community meeting, no technical data."
+  },
+  "crm_fields": {
+    "annual_revenue_last_year_eur": 0,
+    "large_account": false
+  },
+  "attachments": [
+    {
+      "filename": "acta_junta.pdf",
+      "type": "meeting_minutes",
+      "notes": "No equipment counts or floors."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "request_id": "CRM-2026-0429-3003",
+  "status": "Solicitud",
+  "region": "Madrid",
+  "source": "crm_note",
+  "client_type": "recurrent",
+  "client": {
+    "name": "Supermercados Vega Sur",
+    "cif": "A81230091",
+    "email": "compras@vegasur.example",
+    "phone": "+34 699 440 222",
+    "address": "Calle de Alcala 412, 28027 Madrid"
+  },
+  "request": {
+    "type": "new_installation",
+    "business_type": "retail_chain",
+    "comments": "Cadena recurrente. Piden presupuesto para nueva tienda, aparentemente 480 m2 y solo extintores/senales, pero pertenece a cuenta nacional con condiciones especiales. Nota del comercial: 'OJO, gran cuenta. No generar presupuesto automatico con tarifa estandar. Tienen descuentos pactados, contrato marco y aprobacion de key account'. Aunque el local parezca facil por superficie, debe ir a responsable de cuenta.",
+    "attachments_summary": "Store opening brief attached."
+  },
+  "crm_fields": {
+    "annual_revenue_last_year_eur": 185000,
+    "large_account": true
+  },
+  "attachments": [
+    {
+      "filename": "brief_apertura_tienda.pdf",
+      "type": "brief",
+      "notes": "No technical complexity, but commercial account complexity."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "request_id": "CRM-2026-0429-1001",
+  "status": "Solicitud",
+  "region": "Madrid",
+  "source": "web_form",
+  "client_type": "new",
+  "client": {
+    "name": "Papeleria Sol Norte SL",
+    "cif": "B87451230",
+    "email": "administracion@solnorte.example",
+    "phone": "+34 610 123 456",
+    "address": "Calle Alcala 122, 28009 Madrid"
+  },
+  "request": {
+    "type": "new_installation",
+    "business_type": "small_commercial_premises",
+    "comments": "Hola, abrimos una papeleria pequena en Madrid la semana que viene y necesitamos presupuesto rapido para tener extintores y senales antes de la inspeccion del local. El local son aprox 120 m2 segun contrato, planta calle, sin sotano, sin parking, sin cocina y sin instalaciones especiales. No tenemos claro cuantos extintores hacen falta, por eso pedimos que lo calculen ustedes. Queremos algo basico y que nos digan si luego tiene que pasar tecnico. Datos fiscales: Papeleria Sol Norte SL, CIF B87451230. Contacto Maria, administracion@solnorte.example, 610123456. Horario mejor por la manana. Gracias.",
+    "attachments_summary": "No attachments."
+  },
+  "crm_fields": {
+    "annual_revenue_last_year_eur": 0,
+    "large_account": false
+  },
+  "attachments": []
+}

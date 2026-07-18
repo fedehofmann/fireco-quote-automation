@@ -1,0 +1,31 @@
+{
+  "request_id": "CRM-2026-0429-3001",
+  "status": "Solicitud",
+  "region": "Cataluna",
+  "source": "web_form",
+  "client_type": "new",
+  "client": {
+    "name": "Garajes Ronda BCN",
+    "cif": "B66881241",
+    "email": "operaciones@garajesronda.example",
+    "phone": "+34 670 900 111",
+    "address": "Carrer de Valencia 310, 08009 Barcelona"
+  },
+  "request": {
+    "type": "new_installation",
+    "business_type": "parking_garage",
+    "comments": "Necesitamos presupuesto para un parking con 3 plantas subterraneas. Hay varios cuartos tecnicos, barreras, ventilacion y estamos instalando puntos de recarga para coches electricos. Queremos extintores, senalizacion, deteccion si hace falta y revision de plano. Adjuntamos plano del parking. No sabemos si se puede hacer solo con extintores o si hay que meter otro sistema. Urgente porque abre en 20 dias.",
+    "attachments_summary": "Parking floor plan attached."
+  },
+  "crm_fields": {
+    "annual_revenue_last_year_eur": 0,
+    "large_account": false
+  },
+  "attachments": [
+    {
+      "filename": "plano_parking.pdf",
+      "type": "floor_plan",
+      "notes": "Complex plan requiring technical review."
+    }
+  ]
+}

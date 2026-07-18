@@ -1,0 +1,25 @@
+{
+  "request_id": "CRM-2026-0429-2003",
+  "status": "Solicitud",
+  "region": "Cataluna",
+  "source": "web_form",
+  "client_type": "new",
+  "client": {
+    "name": "Jordi Mas",
+    "cif": null,
+    "email": "jordi.mas@example",
+    "phone": "+34 644 781 009",
+    "address": "Carrer de la Marina 41, 08005 Barcelona"
+  },
+  "request": {
+    "type": "new_installation",
+    "business_type": "private_home",
+    "comments": "Particular pide presupuesto: 'Hola, quiero poner algunos extintores en casa porque tengo despacho en la planta baja y zona de trastero. No se cuantos necesito. Es una casa de varias plantas pero prefiero que me digais vosotros. No tengo parking comunitario, pero si una zona donde guardo herramientas. Si hace falta os mando fotos'. No indica m2, numero de plantas ni equipos concretos. No parece automaticamente complejo, pero faltan datos suficientes para una estimacion responsable.",
+    "attachments_summary": "No attachments yet."
+  },
+  "crm_fields": {
+    "annual_revenue_last_year_eur": 0,
+    "large_account": false
+  },
+  "attachments": []
+}
