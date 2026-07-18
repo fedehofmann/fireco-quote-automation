@@ -1,3 +1,65 @@
+# FireCo Quote Automation
+
+Este documento primero explica cómo está armado el repositorio, y más abajo, en su propia sección, está el entregable textual que pidió Fluency Labs para este ejercicio.
+
+## Estructura del repositorio
+
+```
+fireco-quote-automation/
+├── CLAUDE.md
+├── NOTES.md
+├── README.md
+├── requirements.txt
+├── consigna/
+│   ├── README_ORG.md
+│   ├── source-excerpt.md
+│   └── transcript-excerpt.md
+├── data/
+│   ├── crm_requests/
+│   │   ├── request_001.json
+│   │   ├── ...
+│   │   └── request_009.json
+│   └── pricing_table.csv
+├── demo.ipynb
+├── frontend/
+│   └── console.html
+└── src/
+    ├── models.py
+    ├── pipeline.py
+    ├── step01_extract.py
+    ├── step02_classify.py
+    ├── step03_completeness.py
+    ├── step04_quote.py
+    └── step05_package_output.py
+```
+
+- **consigna/**: todo el material que mandó Fluency Labs para este ejercicio, sin modificar. `README_ORG.md` es el enunciado original, `source-excerpt.md` tiene las notas de discovery con las reglas de negocio que definió el equipo de FireCo, y `transcript-excerpt.md` es el transcript de la conversación donde se conversaron esas reglas. Cualquier regla que aparece en el código se puede rastrear hasta alguno de estos tres archivos.
+
+- **data/**: los datos de entrada del pipeline. `crm_requests/` tiene los 9 casos de ejemplo en formato JSON, tal como llegarían desde el CRM de FireCo. `pricing_table.csv` es la tabla de precios por región usada para calcular las cotizaciones.
+
+- **src/**: el código del pipeline, armado como una secuencia fija de pasos y no como un agente que decide su propio camino en cada corrida. `models.py` y `pipeline.py` no llevan número porque no son pasos del flujo sino infraestructura que usan todos los demás archivos. `models.py` define con Pydantic la forma exacta que tiene que tener cada dato que viaja de un paso al siguiente, y `pipeline.py` llama a los cinco pasos en el orden correcto y le pasa a cada uno el resultado del anterior. Los cinco pasos numerados son:
+  - `step01_extract.py`: único lugar del proyecto donde se usa un modelo de lenguaje. Lee el comentario en texto libre del CRM y lo convierte en campos estructurados (tipo de negocio, metros cuadrados, plantas, ascensor, señales de exclusión).
+  - `step02_classify.py`: aplica las reglas de exclusión de FireCo (parkings, cocinas industriales, sistemas de detección, cuentas grandes) y decide si el caso va directo a un comercial.
+  - `step03_completeness.py`: revisa si falta algún dato mínimo para cotizar, y si falta algo devuelve exactamente qué hay que pedirle al cliente.
+  - `step04_quote.py`: calcula la cotización final usando la tabla de precios por región.
+  - `step05_package_output.py`: junta todo lo anterior y arma la respuesta final, ya sea un presupuesto para aprobación comercial, un mensaje pidiendo información faltante, o una nota de revisión manual.
+
+- **demo.ipynb**: notebook que corre los 9 casos de ejemplo y muestra la salida de cada paso del pipeline. Pensado para entender la lógica interna en detalle.
+
+- **frontend/console.html**: versión visual de los mismos 9 casos, pensada para mostrarle a alguien del equipo comercial cómo queda cada caso resuelto (decisión, motivos y mensaje correspondiente). Es un solo archivo autocontenido que se abre directo con el navegador, sin instalar nada.
+
+- **requirements.txt**: dependencias de Python necesarias para correr el proyecto.
+
+- **NOTES.md**: notas propias, pensadas como guía para presentar el ejercicio a Fluency, con el porqué de cada decisión de diseño y los tradeoffs considerados en el camino.
+
+- **CLAUDE.md**: contexto de trabajo usado durante el desarrollo con Claude Code (reglas del proyecto, cómo se quería trabajar archivo por archivo, etc).
+
+Para correr el pipeline hace falta un archivo `.env` en la raíz con una API key de OpenAI (no está versionado por seguridad).
+
+--------------------------------------------------------------------------------
+
+## Entregable
+
 * El sistema propuesto en este entregable automatiza el armado (o no) de las cotizaciones para solicitudes recibidas en el CRM de FireCo, sujeto a diversas condiciones explícitas en la discovery call con el cliente. Cada request puede tener tres outputs diferentes, según corresponda:
 
    1 - Manual Review --> El comentario en el request habla de garages/parkings o cargadores de autos eléctricos, instalaciones de cocinas industriales, sistemas de detección/supresión o una cuenta grande con condiciones particulares/específicas.
